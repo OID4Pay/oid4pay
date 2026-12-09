@@ -28,7 +28,7 @@ dependencies = [
     # Only the trusted-issuer path (_trusted_issuer.py) imports joserfc:
     # it verifies another party's EdDSA or ES256 signature. joserfc has no AKP / ML-DSA support; OID4AC JWS is
     # hand-written in _mldsa.py.
-    "joserfc>=1.0.0",
+    "joserfc>=1.7.6",
 ]
 
 [project.optional-dependencies]
@@ -37,8 +37,8 @@ dependencies = [
 # at which point the imports become available via this extra.
 # Pin to the stable v1.x line; no experimental modules.
 otel = [
-    "opentelemetry-api>=1.21.0,<2.0.0",
-    "opentelemetry-sdk>=1.21.0,<2.0.0",
+    "opentelemetry-api>=1.45.2,<2.0.0",
+    "opentelemetry-sdk>=1.45.2,<2.0.0",
 ]
 
 [project.urls]

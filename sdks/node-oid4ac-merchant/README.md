@@ -181,10 +181,12 @@ spans, metrics, and structured logs only fire after a consumer
 constructs `new OTelAdapter({ tracerProvider, meterProvider })` and
 threads it into the SDK surface.
 
-`@opentelemetry/api`, `@opentelemetry/core`, `@opentelemetry/sdk-trace-base`,
-and `@opentelemetry/sdk-metrics` are declared as optional peer
-dependencies. The SDK installs cleanly without them; install the
-peers only when you intend to construct an `OTelAdapter`.
+`@opentelemetry/api` (1.9 or later) and `@opentelemetry/core` (2.8 or
+later; earlier releases carry a baggage-propagation advisory) are
+declared as optional peer dependencies. The SDK installs cleanly without
+them; install the peers only when you intend to construct an
+`OTelAdapter`. Your tracer and meter providers come from your own
+OpenTelemetry SDK setup.
 
 ```ts
 import { trace, metrics } from "@opentelemetry/api";

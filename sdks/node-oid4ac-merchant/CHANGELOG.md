@@ -62,7 +62,9 @@ format and the package follows [Semantic Versioning](https://semver.org/).
 - Optional, off-by-default observability: a structural `Observer` shim and
   an `OTelAdapter` that bridges the JWKS fetch lifecycle into spans and a
   duration histogram and propagates W3C `traceparent`. The OpenTelemetry
-  peers are loaded lazily, so the package imports without them.
+  peers (`@opentelemetry/api` 1.9 or later, `@opentelemetry/core` 2.8 or
+  later) are optional and loaded lazily, so the package imports without
+  them.
 - `examples/try-the-verifier.mjs`, run with `npx @oid4pay/oid4ac-merchant`: mints a
   sample mandate and shows what a merchant accepts and refuses. Offline, no
   payment.

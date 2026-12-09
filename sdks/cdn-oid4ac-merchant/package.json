@@ -39,7 +39,7 @@
   },
   "devDependencies": {
     "@noble/post-quantum": "0.7.1",
-    "esbuild": "^0.24.0"
+    "esbuild": "^0.28.2"
   },
   "publishConfig": {
     "access": "public",

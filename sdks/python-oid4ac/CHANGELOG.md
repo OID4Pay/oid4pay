@@ -6,6 +6,8 @@ format and the package follows [Semantic Versioning](https://semver.org/).
 
 ## 0.1.0 - Initial public release
 
+- Requires `joserfc` 1.7.6 or later (earlier releases carry published
+  advisories) and, for the `otel` extra, OpenTelemetry 1.45.2 or later.
 - Signs and verifies with ML-DSA-65 only (FIPS 204, JOSE form of
   RFC 9964; JWK `kty` `AKP`). A mandate, its KB-JWT, an RFC 9421 offer
   or catalog signature that names any other algorithm (`EdDSA`,
