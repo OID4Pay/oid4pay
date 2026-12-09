@@ -1,0 +1,45 @@
+<!--
+  Fixture: Webflow CMS-bound page.
+
+  Webflow renders CMS data into the static HTML at publish time but
+  also re-hydrates on client navigation. The loader's
+  MutationObserver picks up any late-arriving offer node; the fixture
+  below is the published Webflow output.
+-->
+<!doctype html>
+<html data-wf-domain="example.webflow.io" data-wf-page="abc123" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Maker Studio Webflow</title>
+    <link rel="stylesheet" href="https://uploads-ssl.webflow.com/abc123/css/site.css" />
+  </head>
+  <body class="body">
+    <div class="page-wrapper">
+      <main class="main">
+        <div class="product-collection w-dyn-list">
+          <div role="list" class="product-collection-list w-dyn-items">
+            <div role="listitem" class="product-card w-dyn-item">
+              <h2 class="product-name">Studio Mug</h2>
+              <p class="product-price">EUR 12.99</p>
+
+              <div data-oid4ac-offer
+                   data-merchant-id="merchant_makerstudio_webflow"
+                   data-sku="studio-mug"
+                   data-amount-minor="1299"
+                   data-currency="EUR">
+                <a role="button"
+                   href="#"
+                   class="button w-button">Pay With Agent</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="https://cdn.oid4pay.com/oid4ac-merchant/v1/loader.js"
+            integrity="sha384-PLACEHOLDER_REPLACE_WITH_DIST_LOADER_UMD_JS_SRI"
+            crossorigin="anonymous"
+            data-merchant-id="merchant_makerstudio_webflow"></script>
+  </body>
+</html>

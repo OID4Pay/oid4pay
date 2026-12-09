@@ -1,0 +1,154 @@
+# Release for the OID4Pay packages.
+#
+# Run from the Actions tab (workflow_dispatch), choosing the package to
+# publish. Publishing uses OIDC trusted publishing, so no long-lived token is
+# stored: configure a GitHub Actions trusted publisher for each package on
+# npmjs.com and on PyPI first. npm publishes with build provenance.
+#
+# The Node, CDN and MCP packages, the three UI packages and the Python SDK
+# (the Go SDK is tagged in its own repo) can publish in any order, with one
+# exception: publish @oid4pay/tokens before @oid4pay/ui, because ui depends on
+# it from the registry. packages/oid4pay-ui has no lockfile until tokens is on
+# npm, so its install step falls back to `npm install` while the lockfile is
+# missing.
+
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Package to publish
+        required: true
+        type: choice
+        options:
+          - "@oid4pay/oid4ac-merchant"
+          - "@oid4pay/cdn-oid4ac-merchant"
+          - "@oid4pay/oid4pay-mcp"
+          - "@oid4pay/tokens"
+          - "@oid4pay/ui"
+          - "@oid4pay/storefront-ui"
+          - "oid4pay-oid4ac"
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      dir: ${{ steps.map.outputs.dir }}
+      ecosystem: ${{ steps.map.outputs.ecosystem }}
+    steps:
+      - id: map
+        run: |
+          case "${{ inputs.package }}" in
+            "@oid4pay/oid4ac-merchant") d=sdks/node-oid4ac-merchant; e=npm;;
+            "@oid4pay/cdn-oid4ac-merchant") d=sdks/cdn-oid4ac-merchant; e=npm;;
+            "@oid4pay/oid4pay-mcp") d=oid4pay-mcp; e=npm;;
+            "@oid4pay/tokens") d=packages/oid4pay-tokens; e=npm;;
+            "@oid4pay/ui") d=packages/oid4pay-ui; e=npm;;
+            "@oid4pay/storefront-ui") d=packages/oid4pay-storefront-ui; e=npm;;
+            "oid4pay-oid4ac") d=sdks/python-oid4ac; e=pypi;;
+            *) echo "unknown package ${{ inputs.package }}"; exit 1;;
+          esac
+          echo "dir=$d" >> "$GITHUB_OUTPUT"
+          echo "ecosystem=$e" >> "$GITHUB_OUTPUT"
+
+  npm:
+    needs: resolve
+    if: needs.resolve.outputs.ecosystem == 'npm'
+    runs-on: ubuntu-latest
+    # Every publish waits for a required reviewer on this environment.
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing (OIDC) needs npm 11.5.1 or later; Node 22 ships
+      # npm 10.
+      - name: npm with trusted publishing support
+        run: npm install -g npm@^11.5.1
+      # Fail early when this version is already on npm (a published version
+      # can never be replaced). The registry answers 404 for a version, or a
+      # whole package on its first release, that is free; any answer other
+      # than 404 or 200 stops the release. No credentials are sent.
+      - name: Version not yet published
+        working-directory: ${{ needs.resolve.outputs.dir }}
+        run: |
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/${name/\//%2f}/${version}")
+          case "$code" in
+            404) echo "OK: ${name}@${version} is not on npm yet.";;
+            200) echo "ERROR: ${name}@${version} is already on npm; bump the version first."; exit 1;;
+            *) echo "ERROR: npm answered HTTP ${code} for ${name}@${version}."; exit 1;;
+          esac
+      # A package without a lockfile (@oid4pay/ui until @oid4pay/tokens is on
+      # npm) installs with `npm install`; every other package uses `npm ci`.
+      - name: Install
+        working-directory: ${{ needs.resolve.outputs.dir }}
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+      - name: Build
+        working-directory: ${{ needs.resolve.outputs.dir }}
+        run: npm run build --if-present
+      - name: Test
+        working-directory: ${{ needs.resolve.outputs.dir }}
+        run: npm test
+      # Trusted publishing (OIDC) can only be set up for a package that
+      # already exists. A first release authenticates with NPM_TOKEN, a
+      # short-lived granular token held as a secret of the release
+      # environment; it is deleted once every package has a trusted
+      # publisher. When the secret is absent, npm uses OIDC.
+      - name: Publish
+        working-directory: ${{ needs.resolve.outputs.dir }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --provenance --access public
+
+  pypi:
+    needs: resolve
+    if: needs.resolve.outputs.ecosystem == 'pypi'
+    runs-on: ubuntu-latest
+    # Every publish waits for a required reviewer on this environment.
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+      # Fail early when this version is already on PyPI (a published version
+      # can never be replaced). 404 means the version is free.
+      - name: Version not yet published
+        working-directory: sdks/python-oid4ac
+        run: |
+          version=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/oid4pay-oid4ac/${version}/json")
+          case "$code" in
+            404) echo "OK: oid4pay-oid4ac ${version} is not on PyPI yet.";;
+            200) echo "ERROR: oid4pay-oid4ac ${version} is already on PyPI; bump the version first."; exit 1;;
+            *) echo "ERROR: PyPI answered HTTP ${code} for oid4pay-oid4ac ${version}."; exit 1;;
+          esac
+      - name: Test
+        working-directory: sdks/python-oid4ac
+        run: uv run pytest -q tests
+      - name: Build
+        working-directory: sdks/python-oid4ac
+        run: uv build
+      - name: Publish
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: sdks/python-oid4ac/dist

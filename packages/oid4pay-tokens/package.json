@@ -1,0 +1,63 @@
+{
+  "name": "@oid4pay/tokens",
+  "version": "0.1.0",
+  "description": "OID4Pay design tokens: cream and cobalt with a sun-yellow highlighter, Bricolage Grotesque and Instrument Sans type, plus space, radius, elevation and motion scales, and the brand geometry. Framework-neutral CSS that works with plain CSS or Tailwind.",
+  "license": "MIT",
+  "author": "OID4Pay <dev@oid4pay.com>",
+  "homepage": "https://github.com/oid4pay/oid4pay/tree/main/packages/oid4pay-tokens#readme",
+  "bugs": {
+    "url": "https://github.com/oid4pay/oid4pay/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oid4pay/oid4pay.git",
+    "directory": "packages/oid4pay-tokens"
+  },
+  "keywords": [
+    "design-tokens",
+    "css",
+    "oid4pay",
+    "wcag",
+    "design-system"
+  ],
+  "type": "module",
+  "files": [
+    "css",
+    "fonts",
+    "brand",
+    "!brand/og",
+    "scripts/check-contrast.mjs",
+    "scripts/check-tw-collisions.mjs",
+    "scripts/tw-collisions.snapshot.json",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "exports": {
+    ".": {
+      "style": "./css/tokens.css",
+      "default": "./css/tokens.css"
+    },
+    "./tokens.css": "./css/tokens.css",
+    "./primitives.css": "./css/primitives.css",
+    "./semantic.css": "./css/semantic.css",
+    "./base.css": "./css/base.css",
+    "./dark-class.css": "./css/dark-class.css",
+    "./theme-brand.css": "./css/theme-brand.css",
+    "./code-highlight.css": "./css/code-highlight.css",
+    "./fonts.css": "./css/fonts.css",
+    "./brand/*": "./brand/*",
+    "./fonts/*": "./fonts/*",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "test": "node scripts/check-contrast.mjs"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

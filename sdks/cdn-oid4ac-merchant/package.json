@@ -1,0 +1,63 @@
+{
+  "name": "@oid4pay/cdn-oid4ac-merchant",
+  "version": "0.1.0",
+  "description": "Browser-side CDN bundle for the OID4Pay merchant SDK; auto-mounts on [data-oid4ac-offer] elements.",
+  "keywords": [
+    "oid4ac",
+    "dpop",
+    "sd-jwt-vc",
+    "rfc9421",
+    "oauth2",
+    "agent-payments",
+    "cdn",
+    "browser"
+  ],
+  "license": "MIT",
+  "author": "OID4Pay <dev@oid4pay.com>",
+  "homepage": "https://github.com/oid4pay/oid4pay",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oid4pay/oid4pay.git",
+    "directory": "sdks/cdn-oid4ac-merchant"
+  },
+  "type": "module",
+  "module": "./dist/loader.esm.js",
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "prepublishOnly": "npm run build"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "devDependencies": {
+    "@noble/post-quantum": "0.7.1",
+    "esbuild": "^0.24.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "types": "./dist/loader.esm.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/loader.esm.d.ts",
+      "import": "./dist/loader.esm.js",
+      "default": "./dist/loader.esm.js"
+    },
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
+  "bugs": {
+    "url": "https://github.com/oid4pay/oid4pay/issues"
+  },
+  "unpkg": "./dist/loader.umd.js",
+  "jsdelivr": "./dist/loader.umd.js"
+}

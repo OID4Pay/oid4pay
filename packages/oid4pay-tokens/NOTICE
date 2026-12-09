@@ -1,0 +1,21 @@
+@oid4pay/tokens bundles third-party font software in fonts/.
+
+Bricolage Grotesque (fonts/bricolage-grotesque-latin-wght-display.woff2)
+  Copyright 2022 The Bricolage Grotesque Project Authors
+  (https://github.com/ateliertriay/bricolage)
+  SIL Open Font License 1.1. A Latin subset, instanced to width 80 and weight
+  600 to 800.
+
+Instrument Sans (fonts/instrument-sans-latin-wght-normal.woff2 and
+fonts/instrument-sans-latin-ext-wght-normal.woff2)
+  Copyright 2022 The Instrument Sans Project Authors
+  (https://github.com/Instrument/instrument-sans)
+  SIL Open Font License 1.1. Latin and Latin Extended subsets.
+
+The full licence text is in fonts/OFL.txt. The fonts are not sold by
+themselves. Geist Mono is named in the token CSS but is not bundled.
+
+The MIT licence of this package covers the CSS, the tokens and the code only. The
+OID4Pay name and the marks in brand/ (the mark, the lockups, the favicon and the
+icons) are trademarks of OID4Pay B.V. and are not licensed for any use that implies
+affiliation with, or endorsement by, OID4Pay B.V.

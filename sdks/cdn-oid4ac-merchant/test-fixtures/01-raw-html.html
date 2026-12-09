@@ -1,0 +1,40 @@
+<!--
+  Fixture: plain HTML5 page hosted from any static-file origin.
+
+  Verified posture:
+    * The loader auto-mounts on DOMContentLoaded.
+    * The merchant supplies their own button; the loader binds the
+      click handler to it instead of injecting a duplicate.
+    * No inline <script>, <style>, or eval in any of the loader output.
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Example Store Cotton Tote Bag</title>
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'self'; script-src 'self' https://cdn.oid4pay.com; img-src 'self' data:; frame-src https://wallet.oid4pay.com;" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Example Store Cotton Tote Bag (Grey)</h1>
+      <p>Sturdy cotton canvas. EUR 12.50.</p>
+
+      <div data-oid4ac-offer
+           data-merchant-id="merchant_example_2026"
+           data-sku="demo-tote"
+           data-amount-minor="1250"
+           data-currency="EUR">
+        <button type="button">Pay With Agent</button>
+      </div>
+    </main>
+
+    <script src="https://cdn.oid4pay.com/oid4ac-merchant/v1/loader.js"
+            integrity="sha384-PLACEHOLDER_REPLACE_WITH_DIST_LOADER_UMD_JS_SRI"
+            crossorigin="anonymous"
+            data-merchant-id="merchant_example_2026"
+            data-wallet-origin="https://wallet.oid4pay.com"></script>
+  </body>
+</html>

@@ -1,0 +1,83 @@
+{
+  "name": "@oid4pay/oid4pay-mcp",
+  "version": "0.1.0",
+  "mcpName": "com.oid4pay/oid4pay-mcp",
+  "description": "OID4Pay MCP server: agent-initiated payments via OID4AC.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "oid4pay-mcp": "dist/cli/main.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oid4pay/oid4pay.git",
+    "directory": "oid4pay-mcp"
+  },
+  "homepage": "https://oid4pay.com",
+  "bugs": {
+    "url": "https://github.com/oid4pay/oid4pay/issues"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./lib/oid4ac": {
+      "types": "./dist/lib/oid4ac.d.ts",
+      "import": "./dist/lib/oid4ac.js"
+    },
+    "./agent-sdk": {
+      "types": "./dist/agent-sdk.d.ts",
+      "import": "./dist/agent-sdk.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.map",
+    "docs/tool-spec.json",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "tsc --noEmit",
+    "clean": "rm -rf dist",
+    "build:tool-spec": "vite-node scripts/dump-tool-spec.ts > docs/tool-spec.json",
+    "check:tool-spec": "npm run build:tool-spec && git diff --exit-code -I 'generated_at_iso' -I 'issuer_version' docs/tool-spec.json",
+    "prepublishOnly": "npm run build"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@noble/post-quantum": "0.7.1",
+    "commander": "^12.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "keywords": [
+    "oid4pay",
+    "oid4ac",
+    "dpop",
+    "sd-jwt-vc",
+    "rfc9421",
+    "oauth2",
+    "mcp",
+    "agent-payments"
+  ],
+  "author": "OID4Pay <dev@oid4pay.com>",
+  "license": "Apache-2.0",
+  "publishConfig": {
+    "access": "public"
+  }
+}

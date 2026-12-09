@@ -1,0 +1,24 @@
+{
+  "name": "oid4pay-budget-agent-example",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OID4Pay Approvals example: one budget approval, payments inside it without a human step, and a builder backend that reports the payments it ran on its own payment provider.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "backend": "node --experimental-strip-types src/backend.ts",
+    "agent": "node --experimental-strip-types src/agent.ts"
+  },
+  "engines": {
+    "node": ">=22.6.0"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "0.7.1",
+    "@oid4pay/oid4ac-merchant": "^0.1.0",
+    "@oid4pay/oid4pay-mcp": "^0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "typescript": "^5.7.2"
+  }
+}

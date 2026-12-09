@@ -1,0 +1,39 @@
+<!--
+  Fixture: Squarespace Code Block.
+
+  Squarespace's Code Block injects user HTML directly into the page
+  without an iframe (premium plans only; Personal plan strips
+  scripts). The fixture mirrors what Squarespace's renderer emits for
+  a "Code" content block carrying the OID4Pay snippet.
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Squarespace Storefront</title>
+    <link rel="stylesheet" href="/site.css" />
+  </head>
+  <body>
+    <section class="sqs-block sqs-block-code" data-block-type="23">
+      <div class="sqs-block-content">
+        <h1>Maker Studio: Mug</h1>
+        <p>Studio-glazed ceramic. EUR 19.99.</p>
+
+        <div data-oid4ac-offer
+             data-merchant-id="merchant_makerstudio"
+             data-sku="studio-mug"
+             data-amount-minor="1999"
+             data-currency="EUR">
+          <button type="button" class="sqs-block-button-element">
+            Pay With Agent
+          </button>
+        </div>
+
+        <script src="https://cdn.oid4pay.com/oid4ac-merchant/v1/loader.js"
+                integrity="sha384-PLACEHOLDER_REPLACE_WITH_DIST_LOADER_UMD_JS_SRI"
+                crossorigin="anonymous"
+                data-merchant-id="merchant_makerstudio"></script>
+      </div>
+    </section>
+  </body>
+</html>

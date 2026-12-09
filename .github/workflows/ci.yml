@@ -1,0 +1,90 @@
+# Continuous integration for the OID4Pay packages. Builds and tests every
+# package on each push and pull request.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  npm:
+    name: npm (${{ matrix.package }}, node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["20", "22", "24"]
+        package:
+          - sdks/node-oid4ac-merchant
+          - sdks/cdn-oid4ac-merchant
+          - oid4pay-mcp
+          - packages/oid4pay-tokens
+          - packages/oid4pay-ui
+          - packages/oid4pay-storefront-ui
+        # The MCP server needs Node 22 or later (engines.node).
+        exclude:
+          - node: "20"
+            package: oid4pay-mcp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          # package*.json so a package without a lockfile still has files to hash.
+          cache-dependency-path: ${{ matrix.package }}/package*.json
+      # Until packages/oid4pay-ui has a lockfile, @oid4pay/tokens may not be on
+      # npm yet, so resolve it from this repository.
+      - name: Use the in-repo tokens
+        if: matrix.package == 'packages/oid4pay-ui' && hashFiles('packages/oid4pay-ui/package-lock.json') == ''
+        working-directory: packages/oid4pay-ui
+        run: npm pkg set dependencies.@oid4pay/tokens=file:../oid4pay-tokens
+      # A package without a lockfile resolves its tree from scratch, which
+      # npm 10 cannot do for this dependency set; npm 11 can.
+      - name: npm 11 for a fresh resolve
+        if: hashFiles(format('{0}/package-lock.json', matrix.package)) == ''
+        run: npm install -g npm@^11.5.1
+      # A package without a lockfile installs with `npm install`.
+      - name: Install
+        working-directory: ${{ matrix.package }}
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+      - name: Lint
+        working-directory: ${{ matrix.package }}
+        run: npm run lint --if-present
+      # Build before test: the CDN suite checks the built bundle.
+      - name: Build
+        working-directory: ${{ matrix.package }}
+        run: npm run build --if-present
+      - name: Test
+        working-directory: ${{ matrix.package }}
+        run: npm test
+
+  python:
+    name: python (oid4pay-oid4ac, ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Sync
+        working-directory: sdks/python-oid4ac
+        run: uv sync --all-extras
+      - name: Test
+        working-directory: sdks/python-oid4ac
+        run: uv run pytest -q tests

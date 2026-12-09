@@ -1,0 +1,37 @@
+OID4Pay open packages
+Copyright (c) 2026 OID4Pay B.V.
+
+This repository publishes the OID4Pay open on-ramp: the merchant SDKs, the
+agent MCP server and the UI packages that implement and present the OID4AC
+agentic-payment protocol.
+
+Licensing is per package:
+
+- The merchant SDKs are licensed under the MIT License:
+    @oid4pay/oid4ac-merchant       (sdks/node-oid4ac-merchant)
+    @oid4pay/cdn-oid4ac-merchant   (sdks/cdn-oid4ac-merchant)
+    oid4pay-oid4ac                 (sdks/python-oid4ac)
+    github.com/oid4pay/oid4ac-go   (separate oid4ac-go repository)
+
+- The UI packages are licensed under the MIT License (the code and the CSS
+  tokens only; see the trademark note below):
+    @oid4pay/tokens                (packages/oid4pay-tokens)
+    @oid4pay/ui                    (packages/oid4pay-ui)
+    @oid4pay/storefront-ui         (packages/oid4pay-storefront-ui)
+
+- The agent MCP server is licensed under the Apache License 2.0:
+    @oid4pay/oid4pay-mcp           (oid4pay-mcp)
+
+Trademarks. The OID4Pay name and the OID4Pay marks (the logo, lockups, favicon
+and icons in packages/oid4pay-tokens/brand) are trademarks of OID4Pay B.V. The
+MIT licence of the UI packages does not license them for any use that implies
+affiliation with, or endorsement by, OID4Pay B.V.
+
+Third-party material. packages/oid4pay-tokens bundles font files under the SIL
+Open Font License 1.1, and packages/oid4pay-ui includes a few icon glyphs
+derived from Lucide (ISC) and Feather (MIT); each package NOTICE has the
+details and licence texts.
+
+Each package directory contains the authoritative LICENSE for that package.
+Where a package LICENSE differs from the repository-root LICENSE, the package
+LICENSE governs that package.

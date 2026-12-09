@@ -1,0 +1,154 @@
+/*
+ * Syntax highlighting for highlight.js output (the .hljs token classes emitted
+ * by the Code component). Colours come from the shared palette (cobalt,
+ * teal, green, amber, red, ink) and are tuned for WCAG AA (4.5:1) against the
+ * code-block surface in BOTH themes:
+ *   light bg ~= hsl(var(--muted) / 0.5)  (cream)
+ *   dark  bg ~= the navy card surface
+ * One highlight pass produces the class names; the swap between light and dark
+ * is pure CSS, so a theme change never re-highlights.
+ */
+
+.hljs {
+  color: hsl(var(--foreground));
+}
+
+/* Comments and meta: ink 3 and 2; comments italic. */
+.hljs-comment,
+.hljs-quote {
+  color: hsl(var(--ink-3));
+  font-style: italic;
+}
+.hljs-meta,
+.hljs-meta .hljs-keyword,
+.hljs-operator {
+  color: hsl(var(--ink-2));
+}
+
+/* Keywords, tags, attribute keys (JSON keys included): cobalt. */
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-built_in,
+.hljs-name,
+.hljs-tag,
+.hljs-attr,
+.hljs-attribute {
+  color: hsl(var(--cobalt-700));
+}
+
+/* Types and classes: a deep teal, distinct from keywords. */
+.hljs-type,
+.hljs-class .hljs-title,
+.hljs-title.class_ {
+  color: hsl(190 80% 25%);
+}
+
+/* Function and definition names: the ink, weighted. */
+.hljs-title,
+.hljs-title.function_,
+.hljs-section {
+  color: hsl(var(--ink-1));
+  font-weight: var(--weight-semibold, 600);
+}
+
+/* Strings and inserted lines: green. */
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-symbol,
+.hljs-bullet {
+  color: hsl(var(--green-800));
+}
+
+/* Numbers, literals, booleans: deep amber (the status yellow is too light for AA). */
+.hljs-number,
+.hljs-literal,
+.hljs-boolean {
+  color: hsl(34 92% 29%);
+}
+
+/* Variables, params, properties: foreground. */
+.hljs-variable,
+.hljs-template-variable,
+.hljs-property,
+.hljs-params {
+  color: hsl(var(--foreground));
+}
+
+/* Removed lines: red. */
+.hljs-deletion {
+  color: hsl(var(--red-700));
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+.hljs-strong {
+  font-weight: var(--weight-semibold, 600);
+}
+
+/* -------- Dark theme: lift each colour off the navy surface. -------- */
+.dark .hljs,
+.op-theme-dark .hljs {
+  color: hsl(var(--foreground));
+}
+.dark .hljs-comment,
+.dark .hljs-quote,
+.op-theme-dark .hljs-comment,
+.op-theme-dark .hljs-quote {
+  color: hsl(var(--ink-d-3));
+}
+.dark .hljs-meta,
+.dark .hljs-meta .hljs-keyword,
+.dark .hljs-operator,
+.op-theme-dark .hljs-meta,
+.op-theme-dark .hljs-operator {
+  color: hsl(var(--ink-d-2));
+}
+.dark .hljs-keyword,
+.dark .hljs-selector-tag,
+.dark .hljs-built_in,
+.dark .hljs-name,
+.dark .hljs-tag,
+.dark .hljs-attr,
+.dark .hljs-attribute,
+.op-theme-dark .hljs-keyword,
+.op-theme-dark .hljs-name,
+.op-theme-dark .hljs-attr {
+  color: hsl(var(--cobalt-300));
+}
+.dark .hljs-type,
+.dark .hljs-class .hljs-title,
+.dark .hljs-title.class_,
+.op-theme-dark .hljs-type,
+.op-theme-dark .hljs-title.class_ {
+  color: hsl(190 70% 70%);
+}
+.dark .hljs-title,
+.dark .hljs-title.function_,
+.dark .hljs-section,
+.op-theme-dark .hljs-title,
+.op-theme-dark .hljs-section {
+  color: hsl(var(--ink-d-1));
+}
+.dark .hljs-string,
+.dark .hljs-regexp,
+.dark .hljs-addition,
+.dark .hljs-symbol,
+.dark .hljs-bullet,
+.op-theme-dark .hljs-string,
+.op-theme-dark .hljs-regexp {
+  color: hsl(var(--green-400));
+}
+.dark .hljs-number,
+.dark .hljs-literal,
+.dark .hljs-boolean,
+.op-theme-dark .hljs-number,
+.op-theme-dark .hljs-literal,
+.op-theme-dark .hljs-boolean {
+  color: hsl(var(--sun-400));
+}
+.dark .hljs-deletion,
+.op-theme-dark .hljs-deletion {
+  color: hsl(var(--red-400));
+}

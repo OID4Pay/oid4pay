@@ -1,0 +1,87 @@
+/*
+ * Marketing brand expression: the colour bands. Marketing pages are light only
+ * (cream paper and cobalt bands); the wrapper that imports this file also
+ * carries `.op-theme-light`, so every semantic role resolves to the light theme
+ * whatever theme the visitor saved. App surfaces do not import this file.
+ *
+ * The --mk-* tokens are what marketing components read. They are defined for
+ * three grounds:
+ *   cream and white (default)  ink text, cobalt actions
+ *   .op-on-brand               cobalt band: white text, sun-yellow actions
+ *   .op-on-ink                 deep navy band: the same
+ * A card that sits on a band (the agent run window, the mandate, the approval
+ * card) adds `.op-surface-light` to take the light values back.
+ *
+ * The motif is bounds: four corner brackets around what a check decided, in
+ * the state colour. A state is always paired with a word, never colour alone.
+ */
+:root,
+.op-surface-light {
+  --mk-text-1: var(--ink-1);
+  --mk-text-2: var(--ink-2);
+  --mk-text-3: var(--ink-3);
+  --mk-surface: var(--neutral-0);
+  --mk-surface-2: var(--cream-200);
+  --mk-line: var(--cream-300);
+  --mk-line-strong: var(--cream-400);
+  --mk-accent: var(--cobalt-700);
+  --mk-accent-fg: var(--neutral-0);
+  --mk-highlight: var(--sun-400);
+  --mk-highlight-fg: var(--ink-1);
+
+  --mk-in: var(--green-700);
+  --mk-in-soft: var(--green-50);
+  --mk-in-fg: var(--neutral-0);
+  --mk-out: var(--red-600);
+  --mk-out-soft: var(--red-50);
+  --mk-out-fg: var(--neutral-0);
+  --mk-pending: var(--sun-800);
+  --mk-pending-soft: var(--sun-100);
+  --mk-pending-fill: var(--sun-400);
+  --mk-pending-fg: var(--ink-1);
+  --mk-idle: var(--ink-3);
+  --mk-focus: var(--cobalt-700);
+}
+
+.op-on-brand,
+.op-on-ink {
+  --mk-text-1: 0 0% 100%;
+  --mk-text-2: 230 100% 92.9%;
+  --mk-text-3: 231 100% 88.2%;
+  --mk-surface: var(--cobalt-800);
+  --mk-surface-2: var(--cobalt-900);
+  --mk-line: var(--cobalt-500);
+  --mk-line-strong: var(--cobalt-400);
+  --mk-accent: var(--sun-400);
+  --mk-accent-fg: var(--ink-1);
+
+  --mk-in: var(--green-400);
+  --mk-in-soft: var(--cobalt-800);
+  --mk-in-fg: var(--ink-1);
+  --mk-out: var(--red-400);
+  --mk-out-soft: var(--cobalt-800);
+  --mk-out-fg: var(--ink-1);
+  --mk-pending: var(--sun-400);
+  --mk-pending-soft: var(--cobalt-800);
+  --mk-pending-fill: var(--sun-400);
+  --mk-pending-fg: var(--ink-1);
+  --mk-idle: 0 0% 100%;
+  --mk-focus: var(--sun-400);
+}
+
+.op-on-ink {
+  --mk-surface: var(--cobalt-900);
+  --mk-surface-2: var(--cobalt-800);
+  --mk-line: var(--cobalt-800);
+  --mk-line-strong: var(--cobalt-700);
+}
+
+:root {
+  /* Page surfaces by name, for the layout and the sections. */
+  --stage: var(--cream-100);
+  --band-brand: var(--cobalt-700);
+  --band-deep: var(--cobalt-800);
+  --band-ink: var(--cobalt-950);
+
+  --font-heading: var(--font-display);
+}

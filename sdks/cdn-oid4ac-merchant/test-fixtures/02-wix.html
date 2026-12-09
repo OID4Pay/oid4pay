@@ -1,0 +1,38 @@
+<!--
+  Fixture: Wix HTML embed.
+
+  Wix wraps any user-provided HTML in an outer
+  <div class="W3LhUVZ" role="region" aria-label="HTML iframe">...
+  and serves it from a sandboxed iframe at
+  ``static.parastorage.com``. The fixture below is the storefront-side
+  markup as rendered into that iframe; the loader runs inside the
+  sandbox.
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Wix Embed</title>
+  </head>
+  <body>
+    <div class="W3LhUVZ" role="region" aria-label="HTML iframe">
+      <article class="product-card">
+        <h2>Example Boutique: Ceramic Mug</h2>
+        <p>Glazed ceramic, 350 ml. EUR 24.00.</p>
+
+        <div data-oid4ac-offer
+             data-merchant-id="merchant_example_boutique"
+             data-sku="demo-ceramic-mug"
+             data-amount-minor="2400"
+             data-currency="EUR">
+          <button class="wix-button">Pay With Agent</button>
+        </div>
+      </article>
+
+      <script src="https://cdn.oid4pay.com/oid4ac-merchant/v1/loader.js"
+              integrity="sha384-PLACEHOLDER_REPLACE_WITH_DIST_LOADER_UMD_JS_SRI"
+              crossorigin="anonymous"
+              data-merchant-id="merchant_example_boutique"></script>
+    </div>
+  </body>
+</html>

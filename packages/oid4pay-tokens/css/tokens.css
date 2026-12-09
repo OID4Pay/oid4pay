@@ -1,0 +1,16 @@
+/*
+ * Default bundle: the light theme and the font faces. Import this once at the
+ * app root, then add the dark strategy on top if needed:
+ *   - dark-class.css + a theme toggle (user-controlled).
+ * The marketing surface additionally imports theme-brand.css.
+ *
+ * Declare the layer order so a consumer's base layer sits below its own
+ * component and utility styles. Consumers that use Tailwind already establish
+ * this order; this statement is a no-op for them and a safe default otherwise.
+ */
+@layer base, theme, components, utilities;
+
+@import './fonts.css';
+@import './primitives.css';
+@import './semantic.css';
+@import './base.css';

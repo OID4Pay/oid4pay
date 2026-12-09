@@ -1,0 +1,39 @@
+{
+	"name": "oid4pay-storefront-demo",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Minimal SvelteKit storefront demo wired with @oid4pay/storefront-ui. Used to validate the PayWithAgent flow end-to-end; not deployed.",
+	"type": "module",
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"preview": "vite preview",
+		"start": "node build/index.js",
+		"prepare": "svelte-kit sync || echo ''",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"test": "vitest run"
+	},
+	"devDependencies": {
+		"@sveltejs/adapter-node": "^5.5.4",
+		"@sveltejs/kit": "^2.57.1",
+		"@sveltejs/vite-plugin-svelte": "^5.1.1",
+		"@tailwindcss/vite": "^4.2.2",
+		"@testing-library/jest-dom": "^6.6.4",
+		"@testing-library/svelte": "^5.3.1",
+		"@types/node": "^22.10.0",
+		"jsdom": "^29.0.2",
+		"svelte": "^5.55.3",
+		"svelte-check": "^4.4.6",
+		"tailwindcss": "^4.2.2",
+		"tslib": "^2.8.1",
+		"typescript": "5.8.3",
+		"vite": "^6.4.2",
+		"vitest": "^4.1.4"
+	},
+	"dependencies": {
+		"@oid4pay/storefront-ui": "file:../..",
+		"clsx": "^2.1.1",
+		"qrcode": "^1.5.4",
+		"tailwind-merge": "^3.5.0"
+	}
+}

@@ -1,0 +1,41 @@
+<!--
+  Fixture: Shopify Liquid section.
+
+  Shopify themes use Liquid templates that render server-side. The
+  fixture below is the post-Liquid HTML output (no more {% ... %} or
+  {{ ... }} tags). The loader's MutationObserver also re-checks any
+  client-side hydration the theme runs after first paint, so the same
+  fixture works against Hydrogen / Oxygen storefronts.
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Example Store: Shopify Storefront</title>
+    <link rel="stylesheet" href="/cdn/shop/t/3/assets/theme.css?v=123" />
+  </head>
+  <body class="template-product">
+    <div id="shopify-section-product-template" class="shopify-section">
+      <div class="product__container">
+        <h1 class="product__title">Cotton Throw</h1>
+        <p class="product__price">EUR 89.99</p>
+
+        <div data-oid4ac-offer
+             data-merchant-id="merchant_example_shopify"
+             data-sku="demo-throw"
+             data-amount-minor="8999"
+             data-currency="EUR"
+             data-availability="InStock">
+          <button type="button" class="product-form__submit btn">
+            Pay With Agent
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.oid4pay.com/oid4ac-merchant/v1/loader.js"
+            integrity="sha384-PLACEHOLDER_REPLACE_WITH_DIST_LOADER_UMD_JS_SRI"
+            crossorigin="anonymous"
+            data-merchant-id="merchant_example_shopify"></script>
+  </body>
+</html>

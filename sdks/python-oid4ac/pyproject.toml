@@ -1,0 +1,68 @@
+[project]
+name = "oid4pay-oid4ac"
+version = "0.1.0"
+description = "OID4Pay merchant SDK: verify OID4AC SD-JWT VC mandates and RFC 9421 signed offers."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "OID4Pay", email = "dev@oid4pay.com" }]
+requires-python = ">=3.10"
+keywords = ["oauth2", "sd-jwt-vc", "dpop", "oid4ac", "rfc9421", "agent-payments"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security :: Cryptography",
+    "Topic :: Internet :: WWW/HTTP",
+    "Typing :: Typed",
+]
+dependencies = [
+    # ML-DSA-65 (hazmat.primitives.asymmetric.mldsa) arrived in 50; the
+    # wheels bundle an OpenSSL that has it.
+    "cryptography>=50,<53",
+    "httpx>=0.27.0",
+    # Only the trusted-issuer path (_trusted_issuer.py) imports joserfc:
+    # it verifies another party's EdDSA or ES256 signature. joserfc has no AKP / ML-DSA support; OID4AC JWS is
+    # hand-written in _mldsa.py.
+    "joserfc>=1.0.0",
+]
+
+[project.optional-dependencies]
+# Opt-in OpenTelemetry adapter. The SDK never imports OpenTelemetry
+# at runtime unless a consumer constructs ``oid4pay_oid4ac.otel.OTelAdapter``,
+# at which point the imports become available via this extra.
+# Pin to the stable v1.x line; no experimental modules.
+otel = [
+    "opentelemetry-api>=1.21.0,<2.0.0",
+    "opentelemetry-sdk>=1.21.0,<2.0.0",
+]
+
+[project.urls]
+Homepage = "https://oid4pay.com"
+Source = "https://github.com/oid4pay/oid4pay/tree/main/sdks/python-oid4ac"
+Issues = "https://github.com/oid4pay/oid4pay/issues"
+Changelog = "https://github.com/oid4pay/oid4pay/blob/main/sdks/python-oid4ac/CHANGELOG.md"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.2.0",
+    "pytest-asyncio>=0.24.0",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/oid4pay_oid4ac"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/", "README.md", "CHANGELOG.md", "LICENSE", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"

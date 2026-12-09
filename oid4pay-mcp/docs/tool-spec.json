@@ -1,0 +1,708 @@
+{
+  "content_hash": "sha256:338c640b7ebf11c0418ffb2c484b6bf6e0cc6093330a09abc93ae8fd825527d2",
+  "generated_at_iso": "2026-12-09T22:12:13.916Z",
+  "issuer": "oid4pay-mcp",
+  "issuer_version": "0.1.0",
+  "schema_version": "1.0",
+  "tools": [
+    {
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "auth": "none",
+      "description": "Calls GET /merchants/{id}/catalog-preview on the OID4Pay discovery service, then verifies the merchant's ML-DSA-65 RFC 9421 signature on the catalog against the JWKS of the merchant's verified directory registration (the catalog must be unexpired, name the merchant you asked for, and match its registered catalog_url). The response carries the merchant's `signature`, `signature_input` and `content_digest` fields plus signature_verified and verified_key_id. A catalog that is unsigned or fails verification is refused. Use the returned `items` array to pick an item, then call agent_payment_initiate with that item's offer_url.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "merchant_id": {
+            "description": "Discovery merchant id (the `id` field on /merchants list rows).",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "merchant_id"
+        ],
+        "type": "object"
+      },
+      "name": "agent_browse_merchant",
+      "output_shape": {
+        "@context": "string",
+        "@type": "string",
+        "catalog_url": "string (URL)",
+        "content_digest": "string (RFC 9421)",
+        "items": "array of catalog item objects",
+        "merchant": "string",
+        "signature": "string (RFC 9421)",
+        "signature_input": "string (RFC 9421)",
+        "signature_verified": "boolean (always true: an unverified catalog is refused)",
+        "verified_key_id": "string (the merchant JWKS key id that verified the signature)"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "auth": "agent_at",
+      "description": "Asks the human to approve a budget once: a standing, bounded spend authority of this agent (an oid4pay_budget_grant_v1 authorization request). Payments inside the budget then get their mandate without a human step; anything outside it steps up to the human. The request is checked before it is sent: integer amounts, 0 < max_per_payment_minor <= max_total_minor, valid_until at most 30 days ahead (or valid_days 1 to 30), at most 20 payees given as https origins, label at most 80 characters. Never waits for a human. Returns one status: approval_pending (show approve_url to the human, then call agent_payment_resume with resume_token; that answers granted with grant_id, currency, max_total_minor, max_per_payment_minor, valid_until, payees, max_payments and label once approved) or failed (error, and failure_code when the AS named one, for example invalid_authorization_details).",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "description": "ISO 4217 code of the budget, for example EUR.",
+            "maxLength": 3,
+            "minLength": 3,
+            "type": "string"
+          },
+          "label": {
+            "description": "Shown to the human on the approval page; at most 80 characters.",
+            "type": "string"
+          },
+          "max_payments": {
+            "description": "Cap on the number of payments in the budget.",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "type": "integer"
+          },
+          "max_per_payment_minor": {
+            "description": "Cap per payment in minor units; at most max_total_minor.",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "type": "integer"
+          },
+          "max_total_minor": {
+            "description": "Lifetime cap of the budget in minor units.",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "type": "integer"
+          },
+          "payees": {
+            "description": "Merchant audiences (https origins such as https://shop.example.com) the budget may pay; leave out for any payee.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "type": "array"
+          },
+          "redirect_uri": {
+            "description": "Redirect URI the agent registered with. Defaults to the first registered redirect URI, else http://127.0.0.1:8765/oid4ac/callback.",
+            "format": "uri",
+            "type": "string"
+          },
+          "valid_days": {
+            "description": "Budget lifetime in days, 1 to 30. Give valid_until or valid_days.",
+            "maximum": 30,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "valid_until": {
+            "description": "Unix time (seconds) the budget ends, at most 30 days ahead. Give valid_until or valid_days.",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "currency",
+          "max_total_minor",
+          "max_per_payment_minor"
+        ],
+        "type": "object"
+      },
+      "name": "agent_budget_request",
+      "output_shape": {
+        "approval_code": "string (approval_pending, optional)",
+        "approve_url": "string (approval_pending: the wallet approve URL to show the human)",
+        "currency": "string (granted: ISO 4217)",
+        "error": "{ code: string, description?: string } (failed)",
+        "expires_in": "integer seconds left on the pending approval (approval_pending: the AS value, 900 when the AS gives none)",
+        "failure_code": "string (failed, optional: the code the refusing party named in its 402 or other 4xx body)",
+        "grant_id": "string (granted)",
+        "label": "string (granted, optional)",
+        "max_payments": "integer (granted, optional)",
+        "max_per_payment_minor": "integer (granted)",
+        "max_total_minor": "integer (granted)",
+        "payees": "array of https origins (granted, optional: absent means any payee)",
+        "request_uri": "string (approval_pending)",
+        "resume_token": "string (approval_pending: pass to agent_payment_resume)",
+        "status": "string (approval_pending | granted | failed)",
+        "valid_until": "integer Unix time (granted)"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "auth": "agent_at",
+      "description": "Fetches the store's /.well-known/oid4ac-catalog and picks the cheapest in-stock item in the currency under max_amount_minor (optional category filter). Then fetches that item's signed per-order offer (offer_url), verifies it against the merchant's directory JWKS, refuses when the signed offer is for another item, in another currency or over the cap, and pays that order through the order-bound flow. Returns the chosen item, offer_id and offer_digest with the payment result. Never waits for a human. Returns one status: approval_pending (show approve_url to the human, then call agent_payment_resume with resume_token), paid (the merchant reports the settlement succeeded), processing (not final yet), action_required (the card needs its holder), failed (error, and failure_code when the refusing party named one).",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "currency": {
+            "default": "EUR",
+            "maxLength": 3,
+            "minLength": 3,
+            "type": "string"
+          },
+          "max_amount_minor": {
+            "description": "Spend cap in minor units. Applies to the catalog price and to the total of the signed per-order offer.",
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "payment_api_base": {
+            "description": "The merchant's payment API base. Defaults to the payment_api_base in the merchant's directory registration; a value on another origin than that registration is refused.",
+            "format": "uri",
+            "type": "string"
+          },
+          "redirect_uri": {
+            "format": "uri",
+            "type": "string"
+          },
+          "ships_to_country": {
+            "type": "string"
+          },
+          "store_url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "store_url",
+          "max_amount_minor",
+          "redirect_uri"
+        ],
+        "type": "object"
+      },
+      "name": "agent_buy_cheapest_from_store",
+      "output_shape": {
+        "approval_code": "string (approval_pending, optional)",
+        "approve_url": "string (approval_pending: the wallet approve URL to show the human)",
+        "chosen": "{ sku: string, amount_minor: integer, currency: string, offer_url: string, ... } (the catalog item)",
+        "error": "{ code: string, description?: string } (failed)",
+        "expires_in": "integer seconds left on the pending approval (approval_pending: the AS value, 900 when the AS gives none)",
+        "failure_code": "string (failed, optional: the code the refusing party named in its 402 or other 4xx body)",
+        "offer_digest": "string",
+        "offer_id": "string",
+        "order_id": "string (paid | processing | action_required)",
+        "receipt": "string or null (paid: compact JWS)",
+        "request_uri": "string (approval_pending)",
+        "resume_token": "string (approval_pending: pass to agent_payment_resume)",
+        "settlement_id": "string (paid | processing | action_required)",
+        "status": "string (approval_pending | paid | processing | action_required | failed)"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "auth": "wallet_at",
+      "description": "Initiate a GDPR Article 15 (access) or Article 20 (portability) data request on behalf of the principal. WARNING: the call sends principal_token, a wallet-session bearer token for the human's whole wallet, to the Authorization Server, and you pass it as a tool argument, so it passes through the model context and any log of the conversation. It is a credential, not a mandate: use this tool only when the human deliberately gave you that token for this request. The agent's own mandate is not sent. Returns a request_id the principal can use to track delivery (Article 15 dumps deliver asynchronously to the principal's verified email; Article 20 portability dumps stream synchronously in JSON).",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "delivery_preference": {
+            "default": "email",
+            "description": "Forwarded to the AS verbatim; reserved for future tunable delivery channels (the AS today always emails Article 15 dumps and always returns Article 20 dumps as synchronous JSON).",
+            "enum": [
+              "email",
+              "synchronous_json"
+            ],
+            "type": "string"
+          },
+          "principal_token": {
+            "description": "The principal's wallet-session JWT-AT (a bearer credential for their whole wallet, not a mandate). It is sent to the AS and passes through the model context; pass it only when the human gave it to you for this request. Agent-only JWT-ATs are refused (DSAR requires a wallet-session principal).",
+            "minLength": 1,
+            "type": "string"
+          },
+          "right": {
+            "description": "GDPR Article 15 (access) or Article 20 (portability). Article 15 dumps deliver asynchronously to the principal's verified email; Article 20 dumps stream synchronously as JSON.",
+            "enum": [
+              "access",
+              "portability"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "right",
+          "principal_token"
+        ],
+        "type": "object"
+      },
+      "name": "agent_dsar_initiate",
+      "output_shape": {
+        "access_response": "{ status: 'queued', request_id: string, estimated_delivery: string }",
+        "portability_response": "{ schema_version: string, principal: { principal_id: string, ... }, mandates: [...], payments: [...], ... }"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "auth": "agent_at",
+      "description": "Runs an order-bound payment from the oid4ac://pay URI a merchant shows (QR or link). Fetches the per-order offer, verifies its signature against the merchant's directory JWKS, refuses when the URI hints differ from the signed offer, then drives PAR, authorize, token, merchant nonce and the payment bound to that order. Never waits for a human. Returns one status: approval_pending (show approve_url to the human, then call agent_payment_resume with resume_token), paid (the merchant reports the settlement succeeded), processing (not final yet), action_required (the card needs its holder), failed (error, and failure_code when the refusing party named one).",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "payment_api_base": {
+            "description": "The merchant's payment API base. Defaults to the payment_api_base in the merchant's directory registration; a value on another origin than that registration is refused.",
+            "format": "uri",
+            "type": "string"
+          },
+          "redirect_uri": {
+            "format": "uri",
+            "type": "string"
+          },
+          "scope": {
+            "default": "openid oid4ac:payment",
+            "type": "string"
+          },
+          "uri": {
+            "description": "The oid4ac://pay?offer_url=...&offer_id=...&amount=...&currency=...&merchant=...&nonce=... URI the merchant shows. The parameters are hints: the signed offer decides.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "uri",
+          "redirect_uri"
+        ],
+        "type": "object"
+      },
+      "name": "agent_pay_uri",
+      "output_shape": {
+        "approval_code": "string (approval_pending, optional)",
+        "approve_url": "string (approval_pending: the wallet approve URL to show the human)",
+        "error": "{ code: string, description?: string } (failed)",
+        "expires_in": "integer seconds left on the pending approval (approval_pending: the AS value, 900 when the AS gives none)",
+        "failure_code": "string (failed, optional: the code the refusing party named in its 402 or other 4xx body)",
+        "offer_digest": "string",
+        "offer_id": "string",
+        "order_id": "string (paid | processing | action_required)",
+        "receipt": "string or null (paid: compact JWS)",
+        "request_uri": "string (approval_pending)",
+        "resume_token": "string (approval_pending: pass to agent_payment_resume)",
+        "settlement_id": "string (paid | processing | action_required)",
+        "status": "string (approval_pending | paid | processing | action_required | failed)"
+      }
+    },
+    {
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "auth": "wallet_at",
+      "description": "Return the principal's payment history (successful and disputed) in a UI-friendly structured form suitable for direct rendering in an agent's chat UI. Returns at most 100 payments per call; use pagination via from_iso for older payments. WARNING: principal_token is a wallet-session bearer token for the human's whole wallet; passing it as a tool argument puts it in the model context. Use this tool only when the human deliberately gave you that token.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "from_iso": {
+            "description": "Optional RFC 3339 lower bound on the entry timestamp (inclusive). Pagination: set this to one millisecond past the last returned `processed_at_iso` to fetch older payments.",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "include_disputed": {
+            "default": true,
+            "description": "When true (default), the response includes both succeeded and disputed payments. When false, only succeeded payments are included.",
+            "type": "boolean"
+          },
+          "limit": {
+            "default": 50,
+            "description": "Hard cap on the result count (server enforces 100 max).",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "principal_token": {
+            "description": "The wallet-session JWT-AT the principal authorized the agent to present as proof of consent for the payment-history query. The AS resolves the principal_id from this bearer and filters the audit chain to that principal (IDOR-safe; an agent cannot query another principal's payments). Agent-only JWT-ATs are refused.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "to_iso": {
+            "description": "Optional RFC 3339 upper bound on the entry timestamp (inclusive). Omitting widens the window to the current chain head.",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "principal_token"
+        ],
+        "type": "object"
+      },
+      "name": "agent_payment_history",
+      "output_shape": {
+        "has_more": "boolean",
+        "payments": "array of { payment_intent_id: string, merchant_audience: string, amount_minor: integer, currency: string, processed_at_iso: string, status: string, mandate_id: string, agent_client_id: string, receipt_url?: string }",
+        "total_count": "integer"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "auth": "agent_at",
+      "description": "Pays one merchant-signed per-order offer through the OID4AC flow: fetches offer_url, verifies the merchant's signature against its directory JWKS, then PAR, authorize, token and the merchant leg. The merchant, amount, currency and line items come from the signed offer; none of them is an input. Never waits for a human. Returns one status: approval_pending (show approve_url to the human, then call agent_payment_resume with resume_token), paid (the merchant reports the settlement succeeded), processing (not final yet), action_required (the card needs its holder), failed (error, and failure_code when the refusing party named one).",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "consent_mode_hint": {
+            "enum": [
+              "auto",
+              "dashboard",
+              "scan"
+            ],
+            "type": "string"
+          },
+          "offer_url": {
+            "description": "The https URL of the merchant's signed per-order offer. The agent fetches it, verifies the merchant's RFC 9421 signature against the JWKS in the OID4Pay directory, and takes the merchant, amount, currency, line items and offer digest from the signed body. The nonce and the payment are bound to the offer's order.",
+            "format": "uri",
+            "type": "string"
+          },
+          "payment_api_base": {
+            "description": "The merchant's payment API base (endpoints {base}/oid4ac/nonce and {base}/oid4ac/payment). Defaults to the payment_api_base in the merchant's directory registration; a value on another origin than that registration is refused.",
+            "format": "uri",
+            "type": "string"
+          },
+          "redirect_uri": {
+            "format": "uri",
+            "type": "string"
+          },
+          "scope": {
+            "default": "openid oid4ac:payment",
+            "type": "string"
+          }
+        },
+        "required": [
+          "offer_url",
+          "redirect_uri"
+        ],
+        "type": "object"
+      },
+      "name": "agent_payment_initiate",
+      "output_shape": {
+        "approval_code": "string (approval_pending, optional)",
+        "approve_url": "string (approval_pending: the wallet approve URL to show the human)",
+        "error": "{ code: string, description?: string } (failed)",
+        "expires_in": "integer seconds left on the pending approval (approval_pending: the AS value, 900 when the AS gives none)",
+        "failure_code": "string (failed, optional: the code the refusing party named in its 402 or other 4xx body)",
+        "offer_digest": "string (optional, order-bound payments)",
+        "offer_id": "string (optional, order-bound payments)",
+        "order_id": "string (paid | processing | action_required)",
+        "receipt": "string or null (paid: compact JWS)",
+        "request_uri": "string (approval_pending)",
+        "resume_token": "string (approval_pending: pass to agent_payment_resume)",
+        "settlement_id": "string (paid | processing | action_required)",
+        "status": "string (approval_pending | paid | processing | action_required | failed)"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "auth": "agent_at",
+      "description": "Checks once, without waiting, whether the human approved a request that answered approval_pending, and continues it. Pass the resume_token of that result. Answers approval_pending again (same resume_token) while the human has not decided; after the decision it answers like the call that started it: paid, processing, action_required or failed for a payment, granted (grant_id and the budget) or failed for agent_budget_request. A resume_token is local to this MCP server process and expires with the pending approval (expires_in: the seconds the AS gives the human, 900 when the AS does not say).",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "resume_token": {
+            "description": "The resume_token of an approval_pending result.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "resume_token"
+        ],
+        "type": "object"
+      },
+      "name": "agent_payment_resume",
+      "output_shape": {
+        "approval_code": "string (approval_pending, optional)",
+        "approve_url": "string (approval_pending: the wallet approve URL to show the human)",
+        "currency": "string (granted: ISO 4217)",
+        "error": "{ code: string, description?: string } (failed)",
+        "expires_in": "integer seconds left on the pending approval (approval_pending: the AS value, 900 when the AS gives none)",
+        "failure_code": "string (failed, optional: the code the refusing party named in its 402 or other 4xx body)",
+        "grant_id": "string (granted)",
+        "label": "string (granted, optional)",
+        "max_payments": "integer (granted, optional)",
+        "max_per_payment_minor": "integer (granted)",
+        "max_total_minor": "integer (granted)",
+        "order_id": "string (paid | processing | action_required)",
+        "payees": "array of https origins (granted, optional: absent means any payee)",
+        "receipt": "string or null (paid: compact JWS)",
+        "request_uri": "string (approval_pending)",
+        "resume_token": "string (approval_pending: pass to agent_payment_resume)",
+        "settlement_id": "string (paid | processing | action_required)",
+        "status": "string (approval_pending | paid | processing | action_required | failed | granted)",
+        "valid_until": "integer Unix time (granted)"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "auth": "setup_token",
+      "description": "First-time pairing only. Generates or loads the agent's DPoP and private_key_jwt keypairs, then calls /oauth/register on the Authorization Server the operator configured (the serve --as-url flag or OID4PAY_AS_URL; the tool cannot name one) with the supplied setup_token. Persists the resulting client_id to client.json in the data directory: $OID4PAY_MCP_DATA_DIR when set, else ~/.local/share/oid4pay-mcp. Refuses when the agent is already registered: to register again the human runs `oid4pay-mcp register` in a terminal.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "client_name": {
+            "description": "Human-readable agent label.",
+            "type": "string"
+          },
+          "redirect_uris": {
+            "description": "Redirect URIs the agent will use after consent flows.",
+            "items": {
+              "format": "uri",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "setup_token": {
+            "description": "One-shot setup token issued by the Wallet Portal.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "setup_token",
+          "redirect_uris"
+        ],
+        "type": "object"
+      },
+      "name": "agent_register",
+      "output_shape": {
+        "as_url": "string (URL)",
+        "client_id": "string",
+        "ok": "boolean"
+      }
+    },
+    {
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "auth": "wallet_at",
+      "description": "Runs a wallet:read OAuth dance against the AS to mint a JWT-AT scope=wallet:read, then GETs /wallet/agents. Returns the principal's agents (IDOR-safe: the AS filters on the JWT-AT sub claim). Errors with insufficient_scope if the AS refuses the wallet:read scope.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "redirect_uri": {
+            "format": "uri",
+            "type": "string"
+          },
+          "resource": {
+            "description": "RFC 8707 resource indicator. Defaults to the registered Authorization Server, which is the only value accepted: wallet management tokens are bound to the AS itself.",
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "redirect_uri"
+        ],
+        "type": "object"
+      },
+      "name": "agent_wallet_list_agents",
+      "output_shape": {
+        "agents": "array of { id, client_id, label, purpose, created_at, last_used_at, revoked, scopes }"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "auth": "setup_token",
+      "description": "First-time pairing only. RFC 7591 DCR call against the Authorization Server the operator configured (the serve --as-url flag or OID4PAY_AS_URL; the tool cannot name one); persists the new client_id and DPoP keypair in the data directory ($OID4PAY_MCP_DATA_DIR when set, else ~/.local/share/oid4pay-mcp). Differs from agent_register in that it ships a client_name + purpose that the Wallet Portal renders in its agents list. Returns the bound principal_id alongside the issued client_id. Refuses when the agent is already registered: to register again the human runs `oid4pay-mcp register` in a terminal.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "client_name": {
+            "description": "Human-readable agent label rendered in the Wallet Portal agents list.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "purpose": {
+            "description": "Short description of what the agent is intended to do; surfaced to the principal in the Wallet Portal agents list.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "redirect_uris": {
+            "description": "Redirect URIs the agent will use after consent flows.",
+            "items": {
+              "format": "uri",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "scope": {
+            "default": "wallet:read wallet:write",
+            "description": "Space-delimited scope set the new client should be allowed to request. Defaults to wallet:read wallet:write so the agent can immediately list and revoke peers.",
+            "type": "string"
+          },
+          "setup_token": {
+            "description": "One-shot setup token issued by the Wallet Portal QR scan.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "setup_token",
+          "redirect_uris",
+          "client_name",
+          "purpose"
+        ],
+        "type": "object"
+      },
+      "name": "agent_wallet_register",
+      "output_shape": {
+        "as_url": "string (URL)",
+        "client_id": "string",
+        "client_name": "string",
+        "ok": "boolean",
+        "principal_id": "string",
+        "purpose": "string",
+        "scope": "string (space-delimited)"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "auth": "wallet_at",
+      "description": "Runs a wallet:write OAuth dance against the AS to mint a JWT-AT scope=wallet:write, then POSTs /wallet/agents/{agent_client_id}/revoke. The AS cascade-revokes every active token family for the agent. Errors with insufficient_scope if the AS refuses the wallet:write scope.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "agent_client_id": {
+            "description": "client_id of the agent to revoke.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "redirect_uri": {
+            "format": "uri",
+            "type": "string"
+          },
+          "resource": {
+            "description": "RFC 8707 resource indicator. Defaults to the registered Authorization Server, which is the only value accepted: wallet management tokens are bound to the AS itself.",
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "agent_client_id",
+          "redirect_uri"
+        ],
+        "type": "object"
+      },
+      "name": "agent_wallet_revoke_agent",
+      "output_shape": {
+        "client_id": "string",
+        "families_revoked": "integer",
+        "ok": "boolean",
+        "revoked_at": "string (RFC 3339)"
+      }
+    },
+    {
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "auth": "none",
+      "description": "Calls GET /merchants on the OID4Pay discovery service and returns the paginated list of verified merchants. Optional filters: country (ISO 3166-1 alpha-2), currency (ISO 4217), rail (card / ideal / sepa_debit / ...), q (free-text search on business_name). Pagination via page and page_size (server caps page_size at 100). Returns merchant identities only (id, audience, business name, country, accepted currencies and rails); no inventory.",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "country": {
+            "description": "Optional ISO 3166-1 alpha-2 country filter (for example, NL).",
+            "maxLength": 2,
+            "minLength": 2,
+            "type": "string"
+          },
+          "currency": {
+            "description": "Optional ISO 4217 currency filter (for example, EUR).",
+            "maxLength": 3,
+            "minLength": 3,
+            "type": "string"
+          },
+          "page": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "page_size": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "q": {
+            "description": "Optional free-text search against the merchant business name.",
+            "type": "string"
+          },
+          "rail": {
+            "description": "Optional accepted-rail filter (card, ideal, sepa_debit, ...).",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "discovery_list_merchants",
+      "output_shape": {
+        "merchants": "array of DiscoveryMerchant",
+        "page": "integer",
+        "page_size": "integer",
+        "total": "integer"
+      }
+    }
+  ]
+}

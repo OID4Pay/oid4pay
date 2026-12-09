@@ -1,0 +1,41 @@
+/*
+ * Dark theme, class-based (.dark on a root ancestor, or .op-theme-dark on any
+ * subtree). The same roles as the light theme, on deep navy. Bright status
+ * surfaces carry dark labels because white fails AA on a light fill. Pair with a
+ * theme toggle that sets .dark and the no-flash init script.
+ */
+.dark,
+.op-theme-dark {
+  --background: var(--navy-950);
+  --foreground: var(--ink-d-1);
+  --card: var(--navy-900);
+  --card-foreground: var(--ink-d-1);
+
+  --primary: var(--cobalt-300);
+  --primary-foreground: var(--navy-950);
+
+  --secondary: var(--navy-850);
+  --secondary-foreground: var(--ink-d-1);
+  --muted: var(--navy-850);
+  --muted-foreground: var(--ink-d-3);
+
+  --accent: var(--navy-800);
+  --accent-foreground: var(--cobalt-200);
+
+  --destructive: var(--red-400);
+  --destructive-foreground: 0 40% 12%;
+
+  --success: var(--green-400);
+  --success-foreground: 160 60% 8%;
+
+  --warning: var(--sun-400);
+  --warning-foreground: var(--ink-1);
+
+  --info: var(--cobalt-400);
+  --info-foreground: var(--navy-950);
+
+  --border: var(--navy-800);
+  /* Form-control border: 3.3:1 on the page, so inputs stay visible. */
+  --input: 231 33% 50%;
+  --ring: var(--cobalt-300);
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.oid4pay/oid4pay-mcp",
+  "title": "OID4Pay",
+  "description": "Lets AI agents pay for a human under bounded OID4AC mandates, signed with ML-DSA-65.",
+  "repository": {
+    "url": "https://github.com/oid4pay/oid4pay",
+    "source": "github",
+    "subfolder": "oid4pay-mcp"
+  },
+  "websiteUrl": "https://oid4pay.com",
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@oid4pay/oid4pay-mcp",
+      "version": "0.1.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "serve"
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "OID4PAY_MCP_DATA_DIR",
+          "description": "Directory that holds the agent's keys and registration (dpop_jwk.json, client_assertion_jwk.json, client.json). Pair the agent first with `oid4pay-mcp register --setup-token <code>`. Without this variable the directory is $XDG_DATA_HOME/oid4pay-mcp, or ~/.local/share/oid4pay-mcp.",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "filepath"
+        },
+        {
+          "name": "OID4PAY_DISCOVERY_URL",
+          "description": "Base URL of the OID4Pay merchant directory used for merchant discovery, catalogs and offer-signing keys.",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "https://discover.oid4pay.com"
+        },
+        {
+          "name": "OID4PAY_AS_URL",
+          "description": "Authorization Server (https) that `oid4pay-mcp register` and a first registration through a tool use. Once the agent is registered, the AS recorded in client.json is used and no tool can change it.",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "https://as.oid4pay.com"
+        },
+        {
+          "name": "OID4PAY_MCP_APPROVE_ORIGINS",
+          "description": "Comma-separated https origins of a self-hosted wallet portal whose approve link the server may show to the human. The origin of the registered AS (and https://wallet.oid4pay.com for the hosted AS) is always allowed.",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "OID4PAY_WALLET_PAYMENT_HISTORY_ENABLED",
+          "description": "Not read by this server. It is the kill switch of the Authorization Server's GET /wallet/payment-history endpoint: while the AS operator has it off, the agent_payment_history tool reports the 503 the AS answers.",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "boolean"
+        }
+      ]
+    }
+  ]
+}
