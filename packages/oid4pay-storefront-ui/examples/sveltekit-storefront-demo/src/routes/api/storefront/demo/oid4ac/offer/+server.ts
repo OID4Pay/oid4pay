@@ -10,7 +10,6 @@
  * <OfferSignatureBadge> on the storefront then verifies them.
  */
 
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
 
 export const GET: RequestHandler = ({ url }) => {
@@ -33,7 +32,7 @@ export const GET: RequestHandler = ({ url }) => {
 			}
 		}
 	};
-	return json(body);
+	return Response.json(body);
 };
 
 export const POST: RequestHandler = GET;

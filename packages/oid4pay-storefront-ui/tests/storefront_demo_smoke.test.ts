@@ -6,7 +6,7 @@
  * (product list page composition -> cart with radio + sheet -> mock
  * mandate-status -> succeeded). Equivalent in coverage to a
  * Playwright spec, but runs under the package's vitest harness so
- * `bun run test` covers the whole flow without a headed browser.
+ * `npm test` covers the whole flow without a headed browser.
  *
  * The mock fetch walks the same four-step status ladder the demo's
  * `+server.ts` returns: pending -> presented -> verifying -> succeeded.

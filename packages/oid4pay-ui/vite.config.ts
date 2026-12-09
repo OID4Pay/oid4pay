@@ -1,4 +1,6 @@
+import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { svelteTesting } from '@testing-library/svelte/vite';
 import { defineConfig } from 'vitest/config';
 
@@ -9,7 +11,25 @@ import { defineConfig } from 'vitest/config';
  * alike with no utility-class runtime requirement.
  */
 export default defineConfig({
-	plugins: [sveltekit(), svelteTesting()],
+	plugins: [
+		// SvelteKit configuration lives here (there is no svelte.config.js). The
+		// package ships as a Svelte component library built by `svelte-package`;
+		// the adapter and the $lib alias only serve the in-package vitest harness
+		// and the packaging step.
+		sveltekit({
+			preprocess: vitePreprocess(),
+			adapter: adapter({
+				out: 'build',
+				precompress: false,
+				envPrefix: 'OID4PAY_UI_'
+			}),
+			alias: {
+				$lib: './src/lib',
+				'$lib/*': './src/lib/*'
+			}
+		}),
+		svelteTesting()
+	],
 	test: {
 		globals: false,
 		environment: 'jsdom',

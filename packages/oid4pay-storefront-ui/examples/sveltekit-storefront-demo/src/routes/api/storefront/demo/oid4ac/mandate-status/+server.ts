@@ -11,7 +11,6 @@
  * server's mandate record by `mandate_id` and proxies through.
  */
 
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from '@sveltejs/kit';
 
 const ladder: Array<{
@@ -36,7 +35,7 @@ let cursor = 0;
 export const GET: RequestHandler = () => {
 	const body = ladder[Math.min(cursor, ladder.length - 1)]!;
 	cursor += 1;
-	return json(body);
+	return Response.json(body);
 };
 
 /** Test-only reset hook so the harness can pin the cursor at zero. */

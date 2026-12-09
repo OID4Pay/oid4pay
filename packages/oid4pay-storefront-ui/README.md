@@ -177,8 +177,9 @@ storefront-demo smoke test.
 ## Demo app
 
 ```sh
+npm ci && npm run build        # the demo links this package; build it first
 cd examples/sveltekit-storefront-demo
-npm install
+npm ci
 npm run build
 ```
 
