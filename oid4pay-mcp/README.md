@@ -1,6 +1,6 @@
 # @oid4pay/oid4pay-mcp
 
-[![npm](https://img.shields.io/npm/v/@oid4pay/oid4pay-mcp)](https://www.npmjs.com/package/@oid4pay/oid4pay-mcp)
+[![release](https://img.shields.io/github/v/release/OID4Pay/oid4pay)](https://github.com/OID4Pay/oid4pay/releases)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](./LICENSE)
 
 OID4Pay MCP server: agent-initiated payments via OID4AC.
@@ -15,8 +15,11 @@ Server; this package never mints tokens itself.
 
 ## Install
 
+The package is not on the npm registry yet. Install it from the
+[v0.1.0 GitHub release](https://github.com/OID4Pay/oid4pay/releases/tag/v0.1.0):
+
 ```sh
-npm i -g @oid4pay/oid4pay-mcp
+npm install -g https://github.com/OID4Pay/oid4pay/releases/download/v0.1.0/oid4pay-oid4pay-mcp-0.1.0.tgz
 ```
 
 This installs the `oid4pay-mcp` binary on your PATH.

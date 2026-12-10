@@ -1,11 +1,11 @@
 # @oid4pay/ui
 
-[![npm](https://img.shields.io/npm/v/@oid4pay/ui)](https://www.npmjs.com/package/@oid4pay/ui)
+[![release](https://img.shields.io/github/v/release/OID4Pay/oid4pay)](https://github.com/OID4Pay/oid4pay/releases)
 [![license](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 
 Framework-neutral, **Tailwind-free** Svelte 5 component library for OID4Pay.
 Every component styles itself with a scoped `<style>` block driven only by the
-[`@oid4pay/tokens`](https://www.npmjs.com/package/@oid4pay/tokens) custom
+[`@oid4pay/tokens`](https://github.com/OID4Pay/oid4pay/tree/main/packages/oid4pay-tokens) custom
 properties, so the same components render identically on a prerendered plain-CSS
 site and on a Tailwind app (SSR) with no utility-class runtime and no visual
 drift. The kit has two parts: generic primitives for any app (buttons, cards,
@@ -15,8 +15,12 @@ reference.
 
 ## Install
 
+The packages are not on the npm registry yet. Install both from the
+[v0.1.0 GitHub release](https://github.com/OID4Pay/oid4pay/releases/tag/v0.1.0) in one command, so `@oid4pay/tokens`
+resolves from the release too:
+
 ```sh
-npm install @oid4pay/ui @oid4pay/tokens
+npm install https://github.com/OID4Pay/oid4pay/releases/download/v0.1.0/oid4pay-tokens-0.1.0.tgz https://github.com/OID4Pay/oid4pay/releases/download/v0.1.0/oid4pay-ui-0.1.0.tgz
 ```
 
 Then import the token CSS once at the app root and (optionally) a dark strategy:

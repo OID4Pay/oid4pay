@@ -1,0 +1,119 @@
+# GitHub release for a version tag (v*). Builds, tests and packs the npm
+# packages from the tagged commit and attaches the tarballs, with their
+# SHA-256 sums, to the release. Until the packages are on the npm registry,
+# this release is where they install from:
+#
+#   npm install https://github.com/OID4Pay/oid4pay/releases/download/v0.1.0/oid4pay-oid4ac-merchant-0.1.0.tgz
+#
+# The Python package is on PyPI and the Go module is in OID4Pay/oid4ac-go.
+
+name: GitHub release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      PACKAGES: >-
+        packages/oid4pay-tokens
+        packages/oid4pay-ui
+        packages/oid4pay-storefront-ui
+        sdks/node-oid4ac-merchant
+        sdks/cdn-oid4ac-merchant
+        oid4pay-mcp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: npm 11
+        run: npm install -g npm@^11.5.1
+      - name: Versions match the tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          status=0
+          for d in $PACKAGES; do
+            v=$(node -p "require('./$d/package.json').version")
+            if [ "v$v" != "$TAG" ]; then
+              echo "ERROR: $d is at $v, the tag is $TAG."; status=1
+            fi
+          done
+          exit $status
+      - name: Build, test and pack
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/out"
+          for d in $PACKAGES; do
+            echo "::group::$d"
+            (
+              cd "$d"
+              # @oid4pay/ui builds against the in-repo tokens while it has no
+              # lockfile; the packed manifest keeps the published range.
+              if [ "$d" = packages/oid4pay-ui ] && [ ! -f package-lock.json ]; then
+                npm pkg set dependencies.@oid4pay/tokens=file:../oid4pay-tokens
+              fi
+              if [ -f package-lock.json ]; then
+                npm ci --no-audit --no-fund
+              else
+                npm install --no-audit --no-fund
+              fi
+              npm run build --if-present
+              npm test
+              git checkout -- package.json
+              npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/out"
+            )
+            echo "::endgroup::"
+          done
+          cd "$RUNNER_TEMP/out"
+          sha256sum ./*.tgz | sed 's| \./| |' > SHA256SUMS
+          cat SHA256SUMS
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          v=${TAG#v}
+          base="https://github.com/$REPO/releases/download/$TAG"
+          {
+            echo "The npm packages are not on the npm registry yet. Install them from this release:"
+            echo
+            echo '```sh'
+            echo "# Merchant SDK (Node)"
+            echo "npm install $base/oid4pay-oid4ac-merchant-$v.tgz"
+            echo
+            echo "# MCP server for agents (installs the oid4pay-mcp binary)"
+            echo "npm install -g $base/oid4pay-oid4pay-mcp-$v.tgz"
+            echo
+            echo "# UI kit: install the tokens and the components together"
+            echo "npm install $base/oid4pay-tokens-$v.tgz $base/oid4pay-ui-$v.tgz"
+            echo
+            echo "# Storefront components"
+            echo "npm install $base/oid4pay-storefront-ui-$v.tgz"
+            echo '```'
+            echo
+            echo "The browser bundle is \`package/dist/loader.umd.js\` in \`oid4pay-cdn-oid4ac-merchant-$v.tgz\`, with its Subresource Integrity value in \`loader.umd.js.sri\`; host it on your own origin."
+            echo
+            echo "Python: \`pip install oid4pay-oid4ac==$v\` ([PyPI](https://pypi.org/project/oid4pay-oid4ac/$v/))."
+            echo "Go: \`go get github.com/oid4pay/oid4ac-go@$TAG\` ([OID4Pay/oid4ac-go](https://github.com/OID4Pay/oid4ac-go))."
+            echo
+            echo "SHA-256 of the tarballs (also attached as SHA256SUMS):"
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/out/SHA256SUMS"
+            echo '```'
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" --verify-tag --title "$TAG" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            "$RUNNER_TEMP"/out/*.tgz "$RUNNER_TEMP/out/SHA256SUMS"

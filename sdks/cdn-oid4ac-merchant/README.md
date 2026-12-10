@@ -1,6 +1,6 @@
 # @oid4pay/cdn-oid4ac-merchant
 
-[![npm](https://img.shields.io/npm/v/@oid4pay/cdn-oid4ac-merchant)](https://www.npmjs.com/package/@oid4pay/cdn-oid4ac-merchant)
+[![release](https://img.shields.io/github/v/release/OID4Pay/oid4pay)](https://github.com/OID4Pay/oid4pay/releases)
 [![license](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 
 Browser-hosted CDN bundle for the OID4Pay merchant SDK. One
@@ -24,8 +24,9 @@ Add one `<script>` tag to the storefront page. There is no npm or
 build step for the browser bundle; it loads from the CDN path once the
 bundle is published there. The CDN host `cdn.oid4pay.com` is not live
 yet. Until it is, build the bundle yourself (see [Build](#build)) and
-host `dist/loader.umd.js` on your own origin, or load it from an npm CDN
-that mirrors this package.
+host `dist/loader.umd.js` on your own origin. The built file is also in
+the [v0.1.0 GitHub release](https://github.com/OID4Pay/oid4pay/releases/tag/v0.1.0): `package/dist/loader.umd.js`
+inside `oid4pay-cdn-oid4ac-merchant-0.1.0.tgz`, with its `.sri` file next to it.
 
 The file the CDN serves as `loader.js` is `dist/loader.umd.js` from this
 package. Its Subresource Integrity value is in `dist/loader.umd.js.sri`

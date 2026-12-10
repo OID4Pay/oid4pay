@@ -1,6 +1,6 @@
 # @oid4pay/tokens
 
-[![npm](https://img.shields.io/npm/v/@oid4pay/tokens)](https://www.npmjs.com/package/@oid4pay/tokens)
+[![release](https://img.shields.io/github/v/release/OID4Pay/oid4pay)](https://github.com/OID4Pay/oid4pay/releases)
 [![license](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 
 Design tokens for OID4Pay: a cream page with cobalt bands, a sun-yellow highlighter, an ink navy
@@ -12,8 +12,11 @@ of named values.
 
 ## Install
 
+The package is not on the npm registry yet. Install it from the
+[v0.1.0 GitHub release](https://github.com/OID4Pay/oid4pay/releases/tag/v0.1.0):
+
 ```sh
-npm install @oid4pay/tokens
+npm install https://github.com/OID4Pay/oid4pay/releases/download/v0.1.0/oid4pay-tokens-0.1.0.tgz
 ```
 
 ## Layers

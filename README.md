@@ -14,14 +14,20 @@ protocol they implement is documented at https://oid4pay.com.
 
 | Package | Language | Install | License |
 |---|---|---|---|
-| [`sdks/node-oid4ac-merchant`](sdks/node-oid4ac-merchant) | Node / TypeScript | `npm install @oid4pay/oid4ac-merchant` | MIT |
-| [`sdks/cdn-oid4ac-merchant`](sdks/cdn-oid4ac-merchant) | Browser bundle | script tag | MIT |
+| [`sdks/node-oid4ac-merchant`](sdks/node-oid4ac-merchant) | Node / TypeScript | [GitHub release](https://github.com/OID4Pay/oid4pay/releases/tag/v0.1.0) | MIT |
+| [`sdks/cdn-oid4ac-merchant`](sdks/cdn-oid4ac-merchant) | Browser bundle | script tag, file in the [GitHub release](https://github.com/OID4Pay/oid4pay/releases/tag/v0.1.0) | MIT |
 | [`sdks/python-oid4ac`](sdks/python-oid4ac) | Python | `pip install oid4pay-oid4ac` | MIT |
 | [github.com/oid4pay/oid4ac-go](https://github.com/oid4pay/oid4ac-go) | Go | `go get github.com/oid4pay/oid4ac-go` | MIT |
-| [`oid4pay-mcp`](oid4pay-mcp) | Node / TypeScript | `npm install @oid4pay/oid4pay-mcp` | Apache-2.0 |
-| [`packages/oid4pay-tokens`](packages/oid4pay-tokens) | CSS design tokens | `npm install @oid4pay/tokens` | MIT |
-| [`packages/oid4pay-ui`](packages/oid4pay-ui) | Svelte 5 components | `npm install @oid4pay/ui @oid4pay/tokens` | MIT |
-| [`packages/oid4pay-storefront-ui`](packages/oid4pay-storefront-ui) | Svelte 5 storefront checkout | `npm install @oid4pay/storefront-ui` | MIT |
+| [`oid4pay-mcp`](oid4pay-mcp) | Node / TypeScript | [GitHub release](https://github.com/OID4Pay/oid4pay/releases/tag/v0.1.0) | Apache-2.0 |
+| [`packages/oid4pay-tokens`](packages/oid4pay-tokens) | CSS design tokens | [GitHub release](https://github.com/OID4Pay/oid4pay/releases/tag/v0.1.0) | MIT |
+| [`packages/oid4pay-ui`](packages/oid4pay-ui) | Svelte 5 components | [GitHub release](https://github.com/OID4Pay/oid4pay/releases/tag/v0.1.0) | MIT |
+| [`packages/oid4pay-storefront-ui`](packages/oid4pay-storefront-ui) | Svelte 5 storefront checkout | [GitHub release](https://github.com/OID4Pay/oid4pay/releases/tag/v0.1.0) | MIT |
+
+The Python package is on PyPI and the Go module is on the Go module proxy. The npm
+packages are not on the npm registry yet; each one installs from a tarball in the
+GitHub release, for example
+`npm install https://github.com/OID4Pay/oid4pay/releases/download/v0.1.0/oid4pay-oid4ac-merchant-0.1.0.tgz`.
+The release notes list the command for each package.
 
 The merchant SDKs verify SD-JWT VC payment mandates and RFC 9421 signed offers.
 The MCP server lets an AI agent (Claude Desktop, an IDE MCP client, or a bespoke

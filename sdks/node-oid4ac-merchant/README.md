@@ -1,6 +1,6 @@
 # @oid4pay/oid4ac-merchant (Node / TypeScript)
 
-[![npm](https://img.shields.io/npm/v/@oid4pay/oid4ac-merchant)](https://www.npmjs.com/package/@oid4pay/oid4ac-merchant)
+[![release](https://img.shields.io/github/v/release/OID4Pay/oid4pay)](https://github.com/OID4Pay/oid4pay/releases)
 [![license](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 
 The OID4Pay merchant SDK for Node. Verifies SD-JWT VC mandates and
@@ -32,15 +32,18 @@ a different order, an amount over the limit, another shop, an expired mandate
 and another agent. It runs offline and makes no payment.
 
 ```sh
-npm install @oid4pay/oid4ac-merchant
+npm install https://github.com/OID4Pay/oid4pay/releases/download/v0.1.0/oid4pay-oid4ac-merchant-0.1.0.tgz
 node node_modules/@oid4pay/oid4ac-merchant/examples/try-the-verifier.mjs
 ```
 
 
 ## Install
 
-```
-npm install @oid4pay/oid4ac-merchant
+The package is not on the npm registry yet. Install it from the
+[v0.1.0 GitHub release](https://github.com/OID4Pay/oid4pay/releases/tag/v0.1.0):
+
+```sh
+npm install https://github.com/OID4Pay/oid4pay/releases/download/v0.1.0/oid4pay-oid4ac-merchant-0.1.0.tgz
 ```
 
 ## Quick start (5 lines)
