@@ -148,7 +148,11 @@ jobs:
       - name: Build
         working-directory: sdks/python-oid4ac
         run: uv build
+      # Trusted publishing (OIDC) when PYPI_API_TOKEN is absent. A first
+      # release may authenticate with a token held as a secret of the release
+      # environment; it is deleted once the trusted publisher is set up.
       - name: Publish
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: sdks/python-oid4ac/dist
+          password: ${{ secrets.PYPI_API_TOKEN }}
